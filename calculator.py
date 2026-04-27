@@ -1,4 +1,9 @@
-"""Simple CLI calculator."""
+"""Simple CLI calculator with validation and reusable evaluation helpers."""
+
+from typing import Callable
+
+
+Operation = Callable[[float, float], float]
 
 
 def add(a: float, b: float) -> float:
@@ -19,23 +24,42 @@ def divide(a: float, b: float) -> float:
     return a / b
 
 
+OPERATIONS: dict[str, Operation] = {
+    "+": add,
+    "-": subtract,
+    "*": multiply,
+    "/": divide,
+}
+
+
+def calculate(a: float, op: str, b: float) -> float:
+    """Calculate the result for the given binary operation."""
+    if op not in OPERATIONS:
+        raise ValueError(f"Unsupported operation: {op}")
+    return OPERATIONS[op](a, b)
+
+
+def _read_number(prompt: str) -> float:
+    raw = input(prompt).strip()
+    try:
+        return float(raw)
+    except ValueError as exc:
+        raise ValueError(f"Invalid number: {raw}") from exc
+
+
 def main() -> None:
     print("Calculator")
-    a = float(input("Enter first number: "))
-    op = input("Enter operation (+, -, *, /): ").strip()
-    b = float(input("Enter second number: "))
+    print("Supported operations: +, -, *, /")
 
-    operations = {
-        "+": add,
-        "-": subtract,
-        "*": multiply,
-        "/": divide,
-    }
+    try:
+        a = _read_number("Enter first number: ")
+        op = input("Enter operation (+, -, *, /): ").strip()
+        b = _read_number("Enter second number: ")
+        result = calculate(a, op, b)
+    except ValueError as error:
+        print(f"Error: {error}")
+        return
 
-    if op not in operations:
-        raise ValueError("Unsupported operation")
-
-    result = operations[op](a, b)
     print(f"Result: {result}")
 
 
